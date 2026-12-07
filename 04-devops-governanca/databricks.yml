@@ -1,0 +1,31 @@
+# Bundle mínimo (Databricks CLI)
+# Valide com: databricks bundle validate
+# Deploy para dev com: databricks bundle deploy -t dev
+
+bundle:
+  name: databricks-data-engineer-associate
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      # Troque pela URL do seu workspace Free Edition
+      host: https://<seu-workspace>.cloud.databricks.com
+
+resources:
+  jobs:
+    job_pedidos_diario:
+      name: job_pedidos_diario
+      tasks:
+        - task_key: ingestao
+          notebook_task:
+            notebook_path: /Workspace/Certificacao-Associate/tarefa_ingestao
+        - task_key: transformacao
+          depends_on:
+            - task_key: ingestao
+          notebook_task:
+            notebook_path: /Workspace/Certificacao-Associate/tarefa_transformacao
+      schedule:
+        quartz_cron_expression: "0 0 7 * * ?"
+        timezone_id: "America/Sao_Paulo"
